@@ -1,58 +1,209 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Project Setup Guide
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
-
-## About Laravel
-
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
-
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
-
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
-
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Install workflow
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+git clone <repo_url>
+cd project
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+### Настроить .env для докера:
+```bash
+cp docker_rent/.env.example docker_rent/.env
+```
 
-## Contributing
+### Поднять Docker (nginx, php-fpm, mysql, phpmyadmin). Первый запуск после clone:
+```bash
+docker compose up -d --build  (скачать образ и сборка при первом запуске)
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+### Последующие запуски:
+```bash
+ docker compose up -d 
+```
 
-## Code of Conduct
+### Зайти в в PHP контейнер:
+```bash
+docker compose exec php-fpm bash
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+### Установить PHP зависимости:
+```bash
+composer install
+```
 
-## Security Vulnerabilities
+### Настроить Laravel
+```bash
+cp .env.example .env
+php artisan key:generate (если не появился)
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+### Настроить базу
+```bash
+php artisan migrate
+```
 
-## License
+### Выйти из контейнера:
+```bash
+exit
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+### На хосте(в корне проекта) установить фронтенд зависимости
+```bash
+npm install
+```
+
+### запустить Vite: из корневой папки
+```bash
+
+npm run dev - для разработки
+
+npm run build - Для отправки на сервер / Продакшн (Деплой) . один раз компилирует весь ваш код, минифицирует его (сжимает, удаляет пробелы), оптимизирует для быстрой загрузки.
+```
+
+Laravel: http://localhost:92
+phpmyadmin: http://localhost:8082 
+
+
+ -- если ошибка на права доступа
+ ```bash
+ docker compose exec php-fpm bash 
+ chown -R www-data:www-data /application/storage
+ chmod -R 775 /application/storage
+ php artisan config:clear
+ php artisan cache:clear
+ exit
+
+ docker compose down
+ docker compose up -d
+ ```
+ -----
+
+ (Всегда останавливайте проект командой docker compose down перед крупными изменениями в докер файлах.)
+
+
+******
+
+## После установки при последующем запуске проекта, чтобы запустить его:
+
+```bash
+cd docker_rent
+docker compose up -d && npm run dev
+```
+ *****
+
+
+если :
+
+поменяли Dockerfile
+добавили PHP extension
+изменили nginx config в image
+обновили структуру контейнеров
+
+то 
+```bash
+docker compose up -d --build
+```
+
+
+admin@admin.com
+password admin
+
+
+https://github.com/aimeos/laravel-nestedset
+
+https://marcantondahmen.github.io/sortable-tree/#getting-started
+https://github.com/marcantondahmen/sortable-tree#getting-started
+
+
+***********
+
+GitHub Flow: простота для непрерывной поставки
+
+ Правило одно: main всегда готов к деплою, новые фичи — в короткоживущих ветках через PR.
+
+main     ●──────────────────────●──────────────●
+          \                   /  \            /
+feature   ─●──●──●──●──●──●──    ─●──●──●──●─
+                               PR              PR
+
+    Создаёте ветку от main с понятным именем (fix/login-timeout, feat/dark-mode)
+    Коммитите, открываете Pull Request — это точка обсуждения и code review
+    После approve'а и прохождения CI — мёрж в main и деплой
+
+Шаг 1: Актуализация локального кода
+Перед началом любой задачи переключитесь на main и заберите свежие изменения, которые успел внести ваш напарник:
+
+```
+git checkout main
+git pull origin main
+
+```
+
+Шаг 2: Создание новой ветки
+Создайте ветку под конкретную задачу. Называйте ветки понятно: feature/название или bugfix/название.
+
+```
+git checkout -b feature/user-auth
+
+```
+
+Шаг 3: Разработка и коммиты
+
+Пишите код и делайте коммиты по мере выполнения логических частей задачи:
+
+```
+git add .
+git commit -m "Добавил форму валидации email"
+
+```
+
+Шаг 4: Отправка ветки на GitHub
+Когда задача готова (или вы хотите показать промежуточный результат напарнику), отправьте ветку на удаленный сервер:
+
+```
+
+git push -u origin feature/my-first-task
+
+```
+Флаг -u (или --set-upstream) нужен только в самый первый раз. Он связывает вашу локальную ветку с сервером. В следующий раз достаточно будет писать просто git push origin feature/my-first-task.
+Пока вы работаете в своей персональной ветке (например, feature/my-first-task), вы можете коммитить и пушить код в любом состоянии: недописанный, непроверенный или с ошибками. Напарник не увидит этот код в главной ветке main, пока вы не создадите Pull Request.
+
+
+Шаг 5: Создание Pull Request (PR)
+
+    1. Зайдите на GitHub в ваш репозиторий.
+    2. Сверху появится желтая плашка с кнопкой Compare & pull request — нажмите её.
+    3. Опишите кратко, что сделано. В правой колонке в поле Reviewers выберите вашего напарника.
+    4. Нажмите Create pull request.
+
+Шаг 6: Ревью и слияние (Merge)
+
+    1. Ваш напарник получает уведомление, заходит в PR, проверяет код на вкладке Files changed и оставляет комментарии, если нужно.
+    2. Если всё отлично, напарник нажимает Approve (Одобрить).
+    3. После этого внизу PR станет активной зеленая кнопка Merge pull request — нажмите её, и код зальется в main.
+
+Шаг 7: Наведение порядка
+Удалите ветку на GitHub (нажав кнопку Delete branch прямо в закрытом PR) и у себя на компьютере:
+
+```
+git checkout main
+git pull origin main
+git branch -d feature/user-auth
+
+```
+
+
+Что делать, если возник конфликт слияния (Merge Conflict)?
+Если редактировали один и тот же файл, GitHub не позволит нажать кнопку Merge. Разрешить конфликт проще всего локально:
+    1. Находясь в своей ветке (feature/user-auth), затяните изменения из main:
+    ```
+       git pull origin main
+    ```
+    2. Git покажет, в каких файлах есть конфликты. Откройте эти файлы в редакторе кода (например, VS Code).
+    3. Выберите, какой код оставить (ваш, напарника или объединить оба варианта) с помощью встроенных кнопок в редакторе.
+    4. Сохраните файлы, сделайте финальный коммит и пуш:
+    ```
+       git add .
+       git commit -m "Разрешил конфликты с main"
+       git push origin feature/user-auth
+    ```
+    5. Кнопка Merge на GitHub снова станет зеленой!

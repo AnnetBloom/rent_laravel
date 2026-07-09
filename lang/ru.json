@@ -1,0 +1,15 @@
+{
+    "Welcome to our application!": "Добро пожаловать в наше приложение!",
+
+    "Password": "Пароль",
+    "Remember Me": "Запомнить меня",
+    "Login": "Вход",
+    "Registration": "Регистрация",
+    "Password Confirmation": "Подтверждение пароля",
+    "Name": "Имя",
+    "Register": "Зарегистрироваться",
+    "Already have an account?": "Уже есть аккаунт?",
+    "Forgot your password?": "Забыли пароль?",
+    "Logout": "Выйти",
+    "Invalid language selection.": "Неверный выбор языка."
+}

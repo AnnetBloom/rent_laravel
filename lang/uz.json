@@ -1,0 +1,15 @@
+{
+    "Welcome to our application!": "Ilovamizga xush kelibsiz!",
+
+    "Password": "Parol",
+    "Remember Me": "Meni eslab qol",
+    "Login": "Kirish",
+    "Registration": "Ro'yxatdan o'tish",
+    "Password Confirmation": "Parolni tasdiqlash",
+    "Name": "Ism",
+    "Register": "Ro'yxatdan o'tish",
+    "Already have an account?": "Hisobingiz bormi?",
+    "Forgot your password?": "Parolni unutdingizmi?",
+    "Logout": "Chiqish",
+    "Invalid language selection.": "Noto'g'ri til tanlandi."
+}
