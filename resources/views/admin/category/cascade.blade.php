@@ -29,7 +29,9 @@
 
             function initNativeTree() {
                 const container = document.getElementById('categories-native-tree');
+                // Защита от повторного запуска
                 if (!container || container.classList.contains('rendered')) return;
+                // дерево сейчас будет создано
                 container.classList.add('rendered');
                 container.innerHTML = '';
 
@@ -39,7 +41,10 @@
                 }
 
                 // 1. Сборка иерархии в памяти JS
+
+                // Создаем карту категорий по ID и массив корневых элементов
                 const itemMap = {};
+                // Массив корневых элементов (без родителя)
                 const treeRoot = [];
 
                 rawCategories.forEach(item => {
@@ -75,7 +80,7 @@
                             </div>
                         `;
 
-                        // Рекурсивно строим подсписки
+                        // Рекурсивно строим потомков
                         const childUl = generateHTML(node.children);
                         li.appendChild(childUl);
                         ul.appendChild(li);

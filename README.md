@@ -3,8 +3,13 @@
 ## Install workflow
 
 ```bash
-git clone <repo_url>
+git clone <repo_url> project
 cd project
+```
+
+переключиться на мою текущую ветку с кодом, он пока не в ветке main
+```bash
+git checkout feature/auth-tree
 ```
 
 ### Настроить .env для докера:
@@ -13,21 +18,25 @@ cp docker_rent/.env.example docker_rent/.env
 ```
 
 ### Поднять Docker (nginx, php-fpm, mysql, phpmyadmin). Первый запуск после clone:
+Все команды докера выполнять в директории docker_rent
+
 ```bash
+cd docker_rent
 docker compose up -d --build  (скачать образ и сборка при первом запуске)
 ```
+### Проверить что все контейнеры запустились.
 
 ### Последующие запуски:
 ```bash
  docker compose up -d 
 ```
 
-### Зайти в в PHP контейнер:
+### Зайти в PHP контейнер:
 ```bash
 docker compose exec php-fpm bash
 ```
 
-### Установить PHP зависимости:
+### Установить PHP зависимости внутри PHP контейнера:
 ```bash
 composer install
 ```
@@ -36,6 +45,15 @@ composer install
 ```bash
 cp .env.example .env
 php artisan key:generate (если не появился)
+```
+
+### Настроить env
+
+значения для базы взять из docker_rent/.env
+
+заменить эти:
+APP_LOCALE=ru
+DB_PORT=3306
 
 ### Настроить базу
 ```bash
@@ -59,11 +77,27 @@ npm run dev - для разработки
 npm run build - Для отправки на сервер / Продакшн (Деплой) . один раз компилирует весь ваш код, минифицирует его (сжимает, удаляет пробелы), оптимизирует для быстрой загрузки.
 ```
 
+
+### Для админки 
+
+```
+cd docker_rent
+docker compose exec php-fpm bash
+php artisan orchid:admin имя_пользователя email@example.com пароль
+
+```
+
 Laravel: http://localhost:92
+         http://localhost:92/admin/
+            admin@admin.com
+            password admin
+
 phpmyadmin: http://localhost:8082 
 
 
  -- если ошибка на права доступа
+ tempnam(): file created in the system's temporary directory
+
  ```bash
  docker compose exec php-fpm bash 
  chown -R www-data:www-data /application/storage
@@ -86,7 +120,9 @@ phpmyadmin: http://localhost:8082
 
 ```bash
 cd docker_rent
-docker compose up -d && npm run dev
+docker compose up -d 
+cd ../ 
+npm run dev
 ```
  *****
 
@@ -104,9 +140,8 @@ docker compose up -d --build
 ```
 
 
-admin@admin.com
-password admin
 
+Библиотеки
 
 https://github.com/aimeos/laravel-nestedset
 
@@ -165,6 +200,7 @@ git push -u origin feature/my-first-task
 
 ```
 Флаг -u (или --set-upstream) нужен только в самый первый раз. Он связывает вашу локальную ветку с сервером. В следующий раз достаточно будет писать просто git push origin feature/my-first-task.
+
 Пока вы работаете в своей персональной ветке (например, feature/my-first-task), вы можете коммитить и пушить код в любом состоянии: недописанный, непроверенный или с ошибками. Напарник не увидит этот код в главной ветке main, пока вы не создадите Pull Request.
 
 
@@ -207,3 +243,34 @@ git branch -d feature/user-auth
        git push origin feature/user-auth
     ```
     5. Кнопка Merge на GitHub снова станет зеленой!
+
+
+****
+можете сами создавать Pull Request для своих веток. Более того, в GitHub Flow это стандартный шаг: разработчик, который написал код, сам оформляет PR, а напарника просто указывает в правой колонке как Reviewer (Рецензента). Вы даже можете создать PR со статусом Draft (черновик), если код еще в процессе, но вы хотите показать его напарнику.
+
+***
+
+Инструкция как скачать  ветку:
+
+Шаг 1: Обновить информацию о ветках
+
+```
+git fetch origin
+
+```
+
+Шаг 2: Переключиться на ветку
+
+```
+git checkout feature/my-first-task
+
+```
+Шаг 3: Проверка кода
+
+Важные советы для командной работы:
+    • Если вы дописываете код в процессе проверки: Когда напарник уже сидит в вашей ветке, а вы запушили туда новые изменения через git commit --amend (с силой) или обычным коммитом, напарнику нужно просто обновить её у себя командой:
+      git pull origin feature/my-first-task --rebase
+    • Не коммитить в чужую ветку без спроса: Напарник может вносить правки в вашу ветку, но лучше делать это только после устного согласования, чтобы вы случайно не перезаписали работу друг друга.
+
+
+
