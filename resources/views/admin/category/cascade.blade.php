@@ -4,12 +4,36 @@
         .tree-list { list-style: none; padding-left: 25px; min-height: 20px; margin: 4px 0; border-radius: 4px; transition: all 0.2s ease; }
         .tree-list:first-child { padding-left: 0; }
         .tree-item { margin: 8px 0; background: #ffffff; border: 1px solid #d1d3e2; border-radius: 4px; position: relative; }
-        .tree-handle { padding: 12px 15px; cursor: grab; display: flex; justify-content: space-between; align-items: center; background: #f8f9fa; border-bottom: 1px solid #e3e6f0; user-select: none; }
-        .tree-handle:active { cursor: grabbing; }
-        
+        .tree-handle { 
+            padding: 12px 15px; 
+            cursor: grab; 
+            display: flex; 
+            justify-content: space-between; /* Прижимает элементы к разным краям */
+            align-items: center; 
+            background: #f8f9fa; 
+            user-select: none; 
+        }
+        .tree-handle:active { cursor: grabbing; }       
+
         /* Стили при перетаскивании (HTML5) */
         .tree-item.dragging { opacity: 0.4; border: 1px dashed #4e73df; }
         .tree-list.drag-over { background: rgba(78, 115, 223, 0.1) !important; border: 1px dashed #4e73df; }
+
+        /* СТИЛИ ДЛЯ КНОПОК */
+        .tree-actions {
+            margin-left: auto; /* Жесткий предохранитель сдвига к правому краю */
+        }
+        .delete-tree-item-btn {
+            padding: 4px 12px;
+            font-size: 0.85rem;
+            border-radius: 4px;
+            transition: all 0.15s ease-in-out;
+        }
+        /* Небольшой интерактив для ссылки редактирования */
+        .tree-actions a:hover {
+            color: var(--bs-primary) !important;
+            text-decoration: underline !important;
+        }
     </style>
 
     <!-- Контейнер, куда JS выведет категории -->
@@ -24,7 +48,7 @@
 
     <script>
         (function() {
-            // Данные категорий из PHP (из метода query)
+            // Данные категорий (из метода query)
             const rawCategories = {!! json_encode($categories) !!};
 
             function initNativeTree() {
@@ -40,7 +64,7 @@
                     return;
                 }
 
-                // 1. Сборка иерархии в памяти JS
+                // Сборка иерархии в памяти JS
 
                 // Создаем карту категорий по ID и массив корневых элементов
                 const itemMap = {};
@@ -60,7 +84,7 @@
                     }
                 });
 
-                // 2. Рекурсивная генерация HTML (Чистый HTML5 с атрибутом draggable)
+                // Рекурсивная генерация HTML (Чистый HTML5 с атрибутом draggable)
                 function generateHTML(nodes) {
                     const ul = document.createElement('ul');
                     ul.className = 'tree-list';
@@ -75,8 +99,14 @@
 
                         li.innerHTML = `
                             <div class="tree-handle">
-                                <span><i class="bs.list me-2"></i>${node.name}</span>
-                                <a href="${editUrl}" class="btn btn-link btn-sm p-0" data-turbo="false">Редактировать</a>
+                                 <span class="tree-title fw-bold text-dark">${node.name} <small class="text-muted">(${node.slug})</small></span>
+
+                                <div class="tree-actions d-flex align-items-center gap-3">
+                                    <a href="${editUrl}" class="btn btn-link btn-sm text-secondary p-0 text-decoration-none">Редактировать</a>
+                                    <button class="btn btn-outline-danger btn-sm delete-tree-item-btn" data-id="${node.id}">
+                                        <i class="bs.trash me-1"></i> Удалить
+                                    </button>
+                                </div>
                             </div>
                         `;
 
@@ -92,7 +122,7 @@
                 const rootUl = generateHTML(treeRoot);
                 container.appendChild(rootUl);
 
-                // 3. Навешивание родных событий мыши HTML5
+                // Навешивание родных событий мыши HTML5
                 let draggedItem = null;
 
                 container.querySelectorAll('.tree-item').forEach(item => {
@@ -111,6 +141,7 @@
                     });
                 });
 
+                // События для списков-приемников 
                 container.querySelectorAll('.tree-list').forEach(list => {
                     // Когда элемент проносится над списком
                     list.addEventListener('dragover', function(e) {
@@ -168,7 +199,7 @@
 
                     const treeData = buildTreeJSON(rootUl);
 
-                    // 1. Активируем прелоадер: блокируем кнопку и меняем текст
+                    // Активируем прелоадер: блокируем кнопку и меняем текст
                     const originalHtml = saveBtn.innerHTML;
                     saveBtn.setAttribute('disabled', 'true');
                     saveBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Сохранение...';
@@ -177,26 +208,14 @@
                         tree: treeData
                     })
                     .then(response => {
-                        // 2. Выводим встроенный Toast от Laravel Orchid
-                        if (window.platform && typeof window.platform.alert === 'function') {
-                            // Параметры: (Заголовок, Текст, Тип уведомления)
-                            // Типы могут быть: 'success', 'info', 'warning', 'danger'
-                            window.platform.alert('Обновлено', 'Структура категорий успешно сохранена!', 'success');
-                        } else {
-                            alert('Структура сохранена!');
-                        }
+                        alert('Структура сохранена!');                       
                     })
                     .catch(error => {
                         console.error(error);
-                        // Выводим Toast об ошибке
-                        if (window.platform && typeof window.platform.alert === 'function') {
-                            window.platform.alert('Ошибка', 'Не удалось сохранить структуру категорий.', 'danger');
-                        } else {
-                            alert('Произошла ошибка при сохранении.');
-                        }
+                        alert('Произошла ошибка при сохранении.');
                     })
                     .then(() => {
-                        // 3. Этот блок выполнится ВСЕГДА (и при успехе, и при ошибке)
+                        // Этот блок выполнится всегда (и при успехе, и при ошибке)
                         // Возвращаем кнопку в исходное состояние и останавливаем прелоадер
                         saveBtn.removeAttribute('disabled');
                         saveBtn.innerHTML = originalHtml;
@@ -204,12 +223,74 @@
                 });
             }
 
+            // Кнопка удаления категории (и всех её подкатегорий)
+            function bindDeleteButton() {
+                const treeRoot = document.getElementById('categories-native-tree');
+                // Проверка, чтобы не навешивать событие дважды
+                if (!treeRoot || treeRoot.classList.contains('delete-bound')) return;
+                treeRoot.classList.add('delete-bound');
+
+                treeRoot.addEventListener('click', function (e) {
+                    // Проверяем, кликнул ли пользователь именно по кнопке удаления (или по иконке внутри неё)
+                    const deleteBtn = e.target.closest('.delete-tree-item-btn');
+                    if (!deleteBtn) return;
+
+                    const itemId = deleteBtn.getAttribute('data-id');
+                    const itemElement = deleteBtn.closest('.tree-item'); // HTML-контейнер всей ветки категории
+
+                    if (!confirm('Вы уверены? Это действие удалит выбранную категорию и ВСЕ её подкатегории!')) {
+                        return;
+                    }
+
+                    // Визуально блокируем кнопку на время AJAX-запроса
+                    const originalHtml = deleteBtn.innerHTML;
+                    deleteBtn.setAttribute('disabled', 'true');
+                    deleteBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status"></span>';
+
+                    window.axios.post('{{ route("platform.categories.delete") }}', {
+                        id: itemId
+                    })
+                    .then(response => {
+                        // Если сервер успешно удалил запись, удаляем HTML-элемент из DOM дерева
+                        if (itemElement) {
+                            itemElement.remove();
+                        }
+
+                        if (window.platform && typeof window.platform.alert === 'function') {
+                            window.platform.alert('Удалено', 'Категория успешно удалена!', 'success');
+                        } else {
+                            alert('Удалено!');
+                        }
+                    })
+                    .catch(error => {
+                        console.error(error);
+                        // Разблокируем кнопку в случае ошибки
+                        deleteBtn.removeAttribute('disabled');
+                        deleteBtn.innerHTML = originalHtml;
+
+                        let errorMsg = 'Не удалось удалить категорию.';
+                        if (error.response && error.response.status === 423) {
+                            errorMsg = 'Дерево занято другим процессом. Попробуйте еще раз.';
+                         } else if (error.response.status === 400 && error.response.data.message) {
+                            // Выводим точное сообщение 
+                            errorMsg = error.response.data.message;
+                        }
+
+                        if (window.platform && typeof window.platform.alert === 'function') {
+                            window.platform.alert('Ошибка', errorMsg, 'danger');
+                        } else {
+                            alert(errorMsg);
+                        }
+                    });
+                });
+            }
 
             function startAll() {
                 const container = document.getElementById('categories-native-tree');
                 if (container) container.classList.remove('rendered');
                 initNativeTree();
                 bindSaveButton();
+                bindDeleteButton();
             }
 
             // Интеграция с Turbo-загрузкой Laravel Orchid

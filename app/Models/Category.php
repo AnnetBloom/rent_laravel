@@ -20,7 +20,7 @@ class Category extends Model
      * Оптимизация удаления NestedSet.
      * Отключает загрузку и удаление каждого потомка по отдельности.
      * Теперь все вложенные подкатегории удалятся ОДНИМ быстрым SQL-запросом.
-    */
+     */
     protected function shouldFireDescendantEvents(): bool
     {
         return false;
@@ -32,14 +32,6 @@ class Category extends Model
     protected static function boot()
     {
         parent::boot();
-
-        static::saving(function (Category $category) {
-            if (empty($category->slug)) {
-                $category->slug = Str::slug($category->name);
-            } else {
-                $category->slug = Str::slug($category->slug);
-            }
-        });
     }
 
     /*public function products()

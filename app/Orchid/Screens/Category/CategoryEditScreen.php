@@ -68,6 +68,11 @@ class CategoryEditScreen extends Screen
                     ->placeholder('Введите название категории')
                     ->required(),
 
+                Input::make('category.slug')
+                    ->title('Слаг (URL адрес)')
+                    ->placeholder('Будет сгенерирован автоматически, если оставить пустым')
+                    ->help('Уникальный идентификатор ссылки. Разрешены только латинские буквы, цифры и дефисы.'),
+
                 Select::make('category.parent_id')
                     ->title('Родительская категория')
                     ->options(function () use ($category) {
@@ -88,25 +93,29 @@ class CategoryEditScreen extends Screen
 
     public function save(Request $request, ?Category $category = null)
     {
-        $request->validate([
+         $request->validate([
             'category.name'      => 'required|string|max:255',
+            'category.slug'      => 'nullable|string|max:255',
             'category.parent_id' => 'nullable|integer',
         ]);
 
-        // Создаем экземпляр, если категории еще нет в базе
         if ($category === null || !$category->exists) {
             $category = new Category();
         }
-
-        // Получаем данные из формы
         $data = $request->input('category');
 
-        // Логика сохранения для NestedSet
         $category->name = $data['name'];
+        $inputSlug = isset($data['slug']) ? trim($data['slug']) : '';
+        if (empty($inputSlug)) {
+            // Если поле slug пустое — генерируем автоматически из имени
+            $category->slug = Str::slug($data['name']);
+        } else {
+            // Если пользователь ввел слаг вручную — нормализуем его
+            $category->slug = Str::slug($inputSlug);
+        }        
 
-        //Cache::lock('delete_tree_node', 30)->get(function() use ($category) {
-            //DB::transaction( function() use ($category) {                 
-                // Проверяем, изменился ли родитель или категория создается с нуля
+        Cache::lock('categories_tree_rebuild_lock', 30)->get(function() use ($category, $data) {
+            DB::transaction(function() use ($category, $data) {                 
                 if (empty($data['parent_id'])) {
                     // Если родитель не выбран — делаем категорию корневой
                     $category->makeRoot();
@@ -114,19 +123,12 @@ class CategoryEditScreen extends Screen
                     // Если родитель выбран — привязываем к нему
                     $category->parent_id = $data['parent_id'];
                 }
-
-                // Сохраняем модель через NestedSet (он сам пересчитает дерево)
                 $category->save();
-           // });
-       // });
-
-        
+            });
+        });
 
         Toast::info('Категория успешно сохранена в дереве!');
 
         return redirect()->route('platform.categories.edit', $category->id);
     }
-
-
-    
 }

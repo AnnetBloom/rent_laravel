@@ -130,11 +130,15 @@ Route::screen('categories/{category}/edit', CategoryEditScreen::class)
     
 /** вариант 2 html 5*/
 
-// Экран дерева категорий - НУЖНО
+// Экран дерева категорий 
 Route::screen('categories/tree', CategoryTreeScreen::class)->name('platform.categories.tree');
 
-// POST роут для AJAX обновления (к нему обращается axios в blade-шаблоне) - НУЖНО
+// POST роут для AJAX обновления (к нему обращается axios в blade-шаблоне)
 Route::post('categories/reorder', [CategoryTreeScreen::class, 'reorder'])->name('platform.categories.reorder');
+
+// Маршрут для удаления категории
+Route::post('categories/delete', [CategoryTreeScreen::class, 'delete'])
+    ->name('platform.categories.delete');
 
 
 /** вариант 3 */
