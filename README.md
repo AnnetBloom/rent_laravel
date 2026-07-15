@@ -67,6 +67,7 @@ exit
 ### На хосте(в корне проекта) установить фронтенд зависимости
 ```bash
 npm install
+npm run build
 ```
 
 ### запустить Vite: из корневой папки
@@ -76,7 +77,7 @@ npm run dev - для разработки
 
 npm run build - Для отправки на сервер / Продакшн (Деплой) . один раз компилирует весь ваш код, минифицирует его (сжимает, удаляет пробелы), оптимизирует для быстрой загрузки.
 ```
-
+php artisan orchid:admin admin email@admin.com password
 
 ### Для админки 
 
@@ -276,6 +277,21 @@ git pull origin feature/my-first-task --rebase
 
 ```
 Не коммитить в чужую ветку без спроса: Напарник может вносить правки в вашу ветку, но лучше делать это только после устного согласования, чтобы вы случайно не перезаписали работу друг друга.
+
+
+Ошибки
+
+1)
+Illuminate\Foundation\ViteManifestNotFoundException
+vendor/laravel/framework/src/Illuminate/Foundation/Vite.php:960
+Vite manifest not found at: /application/public/build/manifest.json
+
+Выполнить
+```
+npm run build
+```
+
+
 
 
 

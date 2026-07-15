@@ -7,6 +7,7 @@ use App\Models\Category;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Orchid\Screen\Actions\Button;
+use Orchid\Screen\Actions\Link;
 use Orchid\Screen\Fields\Input;
 use Orchid\Screen\Fields\Select;
 use Orchid\Support\Facades\Layout;
@@ -48,6 +49,10 @@ class CategoryEditScreen extends Screen
     public function commandBar(): array
     {
         return [
+            Link::make('Создать новую категорию')
+                ->icon('bs.plus-circle')
+                ->route('platform.categories.create'),
+
             Button::make('Сохранить')
                 ->icon('bs.check-circle')
                 ->method('save'),
